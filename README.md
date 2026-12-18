@@ -9,6 +9,7 @@ An education and community platform bringing learning resources, video study too
 - **Learning hub:** Browse and share educational resources and videos, with features for reporting content.
 - **Video transcription:** Generate timestamped subtitles with Whisper, with language selection and an optional translation mode. Generated subtitles are cached locally and the transcription route attempts to save them to the video record for reuse.
 - **AI study tools:** Turn transcripts into flashcards and explore mind maps powered by generative AI.
+- **Collaborative coding:** Edit code together in shared sessions and run supported languages through Judge0.
 - **Community:** Create posts, comment, react, and participate in conversations.
 - **Moderation:** Google Perspective API scores content for toxicity; flagged content can enter a moderation queue for admin review. Community reporting and administrative actions support the review process.
 - **Campus profiles:** Onboarding and profiles for students, faculty, and alumni, including an alumni approval workflow.
@@ -35,6 +36,7 @@ Next.js App Router, React, TypeScript, Tailwind CSS, Supabase, Google Gemini, Go
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
    GOOGLE_PERSPECTIVE_API_KEY=your_perspective_api_key
    GEMINI_API_KEY=your_gemini_api_key
+   RAPIDAPI_KEY=your_rapidapi_key
    ADMIN_EMAILS=admin@example.com
    WHISPER_MODEL=base
    WHISPER_PYTHON=python3
