@@ -4,6 +4,12 @@ An education and community hub for students, faculty, and alumni.
 
 **Next.js · TypeScript · Gemini 2.5 Flash · Whisper · Perspective API · Supabase**
 
+## Video walkthrough
+
+▶️ [Watch the walkthrough on Loom](https://www.loom.com/share/6a350bc2420547919ca0b086c5054534)
+
+Narrated by collaborator [@KeEbEe123](https://github.com/KeEbEe123).
+
 ## Features
 
 🧠 **Study with AI** — Turn lecture transcripts into JSON flashcards and mind maps with Gemini 2.5 Flash.
