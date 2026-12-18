@@ -52,7 +52,7 @@ export default function AdminPage() {
   const [user, setUser] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'moderation' | 'statistics' | 'chat-reports' | 'alumni-approval'>('moderation');
+  const [activeTab, setActiveTab] = useState<'moderation' | 'statistics' | 'chat-reports' | 'alumni-approval' | 'resource-reports'>('moderation');
   const [chatReports, setChatReports] = useState<any[]>([]);
   const [resourceReports, setResourceReports] = useState<any[]>([]);
   const [flaggedPosts, setFlaggedPosts] = useState<FlaggedPost[]>([]);

@@ -444,6 +444,7 @@ export default function VideoTab() {
       const response = await fetch("/api/transcribe", {
         method: "POST",
         headers: {
+          ...await (await import('@/lib/auth-headers')).authHeaders(),
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -611,6 +612,7 @@ export default function VideoTab() {
       const response = await fetch("/api/generate-flashcards", {
         method: "POST",
         headers: {
+          ...await (await import('@/lib/auth-headers')).authHeaders(),
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ subtitles }),

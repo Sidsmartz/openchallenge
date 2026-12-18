@@ -1,3 +1,6 @@
+import { NextRequest } from 'next/server';
+import { POST as analyze } from '@/lib/perspective';
+
 interface ToxicityScores {
   TOXICITY: number;
   SEVERE_TOXICITY: number;
@@ -16,21 +19,18 @@ interface ModerationResult {
 
 const TOXICITY_THRESHOLD = 0.7;
 
-export async function analyzeContent(text: string, baseUrl?: string): Promise<ModerationResult> {
+export async function analyzeContent(text: string): Promise<ModerationResult> {
   try {
-    // Use full URL for server-side calls
-    const url = baseUrl ? `${baseUrl}/api/analyze` : '/api/analyze';
-    
-    const response = await fetch(url, {
+    const response = await analyze(new NextRequest('http://localhost/api/analyze', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ text }),
-    });
+    }));
 
     if (!response.ok) {
-      // API unavailable - post first, review later
+      // The caller must reject the submission when analysis is unavailable.
       return {
         scores: {} as ToxicityScores,
         shouldFlag: false,
@@ -64,7 +64,7 @@ export async function analyzeContent(text: string, baseUrl?: string): Promise<Mo
     };
   } catch (error) {
     console.error('Error analyzing content:', error);
-    // API unavailable - post first, review later
+    // The caller must reject the submission when analysis is unavailable.
     return {
       scores: {} as ToxicityScores,
       shouldFlag: false,

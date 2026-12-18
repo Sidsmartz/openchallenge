@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      blocked_users: {
+        Row: { id: string; user_id: string; blocked_user_id: string; created_at: string | null }
+        Insert: { id?: string; user_id: string; blocked_user_id: string; created_at?: string | null }
+        Update: { id?: string; user_id?: string; blocked_user_id?: string; created_at?: string | null }
+        Relationships: []
+      }
       comments: {
         Row: {
           content: string
@@ -451,6 +457,8 @@ export type Database = {
           id: string
           interests: string | null
           is_banned: boolean | null
+          is_chat_banned: boolean | null
+          chat_ban_reason: string | null
           last_watched_video_id: string | null
           office_hours: string | null
           program_branch: string | null
@@ -481,6 +489,8 @@ export type Database = {
           id?: string
           interests?: string | null
           is_banned?: boolean | null
+          is_chat_banned?: boolean | null
+          chat_ban_reason?: string | null
           last_watched_video_id?: string | null
           office_hours?: string | null
           program_branch?: string | null
@@ -511,6 +521,8 @@ export type Database = {
           id?: string
           interests?: string | null
           is_banned?: boolean | null
+          is_chat_banned?: boolean | null
+          chat_ban_reason?: string | null
           last_watched_video_id?: string | null
           office_hours?: string | null
           program_branch?: string | null

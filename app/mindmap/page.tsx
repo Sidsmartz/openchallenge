@@ -297,6 +297,7 @@ function MindmapFlow() {
       const response = await fetch('/api/generate-mindmap', {
         method: 'POST',
         headers: {
+          ...await (await import('@/lib/auth-headers')).authHeaders(),
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ videoId: videoId.trim() }),

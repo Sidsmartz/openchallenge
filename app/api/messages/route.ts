@@ -34,6 +34,15 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { data: conversation } = await supabase
+      .from('conversations')
+      .select('participant1_id, participant2_id')
+      .eq('id', conversationId)
+      .maybeSingle();
+    if (!conversation || (conversation.participant1_id !== user.id && conversation.participant2_id !== user.id)) {
+      return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
+    }
+
     // Get messages
     const { data: messages, error } = await supabase
       .from('messages')
@@ -98,6 +107,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Conversation ID and content or attachment are required' }, { status: 400 });
     }
 
+    const { data: conversation } = await supabase
+      .from('conversations')
+      .select('participant1_id, participant2_id')
+      .eq('id', conversationId)
+      .maybeSingle();
+    if (!conversation || (conversation.participant1_id !== user.id && conversation.participant2_id !== user.id)) {
+      return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
+    }
+
     // Check if user is banned from chat
     const { data: userData, error: userError } = await supabase
       .from('users')
@@ -107,6 +125,7 @@ export async function POST(request: NextRequest) {
 
     if (userError) {
       console.error('Error checking user ban status:', userError);
+      return NextResponse.json({ error: 'Unable to verify chat permissions' }, { status: 503 });
     }
 
     if (userData?.is_chat_banned) {

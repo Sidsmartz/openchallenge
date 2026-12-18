@@ -42,8 +42,10 @@ export async function POST(request: NextRequest) {
     }
 
     // Analyze content
-    const baseUrl = request.url.includes('localhost') ? 'http://localhost:3000' : process.env.NEXT_PUBLIC_SUPABASE_URL?.replace('/rest/v1', '');
-    const moderation = await analyzeContent(content, baseUrl);
+    const moderation = await analyzeContent(content);
+    if (!moderation.isAvailable) {
+      return NextResponse.json({ error: 'Moderation is temporarily unavailable. Please try again later.' }, { status: 503 });
+    }
     
     const commentStatus = moderation.shouldFlag ? 'flagged' : 'published';
     

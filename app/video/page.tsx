@@ -294,6 +294,7 @@ export default function VideoPage() {
       const response = await fetch("/api/transcribe", {
         method: "POST",
         headers: {
+          ...await (await import('@/lib/auth-headers')).authHeaders(),
           "Content-Type": "application/json",
         },
         body: JSON.stringify({

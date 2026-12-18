@@ -92,8 +92,8 @@ export async function POST(request: NextRequest) {
 
     const { otherUserId } = await request.json();
 
-    if (!otherUserId) {
-      return NextResponse.json({ error: 'Other user ID is required' }, { status: 400 });
+    if (typeof otherUserId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(otherUserId) || otherUserId === user.id) {
+      return NextResponse.json({ error: 'A valid other user ID is required' }, { status: 400 });
     }
 
     // Check if conversation already exists

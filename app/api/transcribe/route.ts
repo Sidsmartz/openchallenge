@@ -4,6 +4,7 @@ import { existsSync } from "fs";
 import path from "path";
 import { execFile } from "child_process";
 import { promisify } from "util";
+import { requireUser, validVideoId } from '@/lib/request-security';
 
 const execFileAsync = promisify(execFile);
 
@@ -54,9 +55,11 @@ function convertToSubtitles(
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireUser(request, 'transcribe', 2);
+    if (auth.error) return auth.error;
     const { videoId, language, translate } = await request.json();
 
-    if (!videoId) {
+    if (!validVideoId(videoId) || (language != null && (typeof language !== 'string' || !/^[a-z]{2,3}$/.test(language))) || (translate != null && typeof translate !== 'boolean')) {
       return NextResponse.json(
         { error: "Video ID is required" },
         { status: 400 }
@@ -104,6 +107,10 @@ export async function POST(request: NextRequest) {
           { error: "Video not found in storage" },
           { status: 404 }
         );
+      }
+
+      if (data.size > 100 * 1024 * 1024) {
+        return NextResponse.json({ error: 'Video exceeds the 100 MB transcription limit' }, { status: 413 });
       }
 
       // Save video to local storage
@@ -225,9 +232,10 @@ export async function POST(request: NextRequest) {
       });
     } catch (execError: unknown) {
       console.error("Error running Whisper script:", execError);
+      const processError = execError as NodeJS.ErrnoException & { killed?: boolean; signal?: string; stderr?: string };
 
       // Check if it's a Python/script error
-      if (execError.code === "ENOENT") {
+      if (processError.code === "ENOENT") {
         return NextResponse.json(
           {
             error: `Python executable not found. Please install Python 3 and ensure '${pythonExec}' is in your PATH, or set WHISPER_PYTHON environment variable.`,
@@ -237,7 +245,7 @@ export async function POST(request: NextRequest) {
       }
 
       // Check if it's a timeout
-      if (execError.killed || execError.signal === "SIGTERM") {
+      if (processError.killed || processError.signal === "SIGTERM") {
         return NextResponse.json(
           {
             error:
@@ -248,9 +256,9 @@ export async function POST(request: NextRequest) {
       }
 
       // Try to parse error from stderr
-      if (execError.stderr) {
+      if (processError.stderr) {
         try {
-          const errorResult = JSON.parse(execError.stderr);
+          const errorResult = JSON.parse(processError.stderr);
           if (errorResult.error) {
             throw new Error(errorResult.error);
           }

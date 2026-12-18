@@ -130,8 +130,11 @@ export default function NotesTab() {
     formData.append("unit", selectedUnit.toString());
 
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('Please sign in to upload notes');
       const response = await fetch("/api/notes-upload", {
         method: "POST",
+        headers: { Authorization: `Bearer ${session.access_token}` },
         body: formData,
       });
 

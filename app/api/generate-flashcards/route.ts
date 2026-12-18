@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { requireUser } from '@/lib/request-security';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireUser(request, 'flashcards', 5);
+    if (auth.error) return auth.error;
+    if (Number(request.headers.get('content-length') || 0) > 256_000) return NextResponse.json({ error: 'Request too large' }, { status: 413 });
     const { subtitles } = await request.json();
 
-    if (!subtitles || !Array.isArray(subtitles)) {
+    if (!Array.isArray(subtitles) || subtitles.length > 5000 || subtitles.some((item) => typeof item?.text !== 'string' || item.text.length > 10000)) {
       return NextResponse.json(
         { error: "Invalid subtitles data" },
         { status: 400 }

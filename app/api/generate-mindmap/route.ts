@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readFile } from 'fs/promises';
 import { existsSync } from 'fs';
 import path from 'path';
+import { requireUser, validVideoId } from '@/lib/request-security';
 
 interface Subtitle {
   start: number;
@@ -70,8 +71,10 @@ async function callGemini(prompt: string, model = DEFAULT_MODEL): Promise<string
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireUser(request, 'mindmap', 5);
+    if (auth.error) return auth.error;
     const { videoId } = await request.json();
-    if (!videoId) {
+    if (!validVideoId(videoId)) {
       return NextResponse.json({ error: 'Video ID is required' }, { status: 400 });
     }
 
